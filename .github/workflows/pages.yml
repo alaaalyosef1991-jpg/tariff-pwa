@@ -1,0 +1,36 @@
+name: Deploy Tariff web app
+on:
+  push:
+    branches: [main]
+    paths:
+      - Tariff-6.5-iPhone-PWA-counter.zip
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Unpack the tested web app
+        run: |
+          unzip -q Tariff-6.5-iPhone-PWA-counter.zip -d site
+          test -s site/index.html && test -s site/sw.js && test -s site/manifest.webmanifest
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
